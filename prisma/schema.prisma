@@ -1,0 +1,282 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model BapendaUnit {
+  id          String           @id @default(cuid())
+  code        String           @unique // SEKRETARIAT | PPSI | NON_PBB | PBB_BPHTB | DALEV
+  name        String
+  shortName   String
+  description String?
+  headTitle   String
+  subUnits    String?          // JSON array of sub-bidang / sub-bagian (Perbup 31/2021)
+  users       User[]
+  documents   PublicDocument[]
+  dikItems    ExcludedInfo[]
+  assignments InfoRequest[]
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  nip           String?
+  position      String
+  email         String         @unique
+  passwordHash  String
+  role          String         @default("BIDANG_PELAYANAN")
+  // SUPER_ADMIN | ATASAN_PPID | PPID_PELAKSANA | SEKRETARIAT_PLID | BIDANG_PENGOLAHAN_DATA | BIDANG_PELAYANAN | BIDANG_PENGADUAN | BIDANG_TEKNIS
+  ppidTeamGroup String?        // Pembina | Pengarah | PPID | Sekretariat PLID | Bidang Pengolahan Data | Bidang Pelayanan | Bidang Pengaduan
+  bapendaUnitId String?
+  bapendaUnit   BapendaUnit?   @relation(fields: [bapendaUnitId], references: [id])
+  isActive      Boolean        @default(true)
+  auditLogs     AuditLog[]
+  dikAccessLogs DikAccessLog[]
+  createdAt     DateTime       @default(now())
+}
+
+model PublicDocument {
+  id              String       @id @default(cuid())
+  dipNumber       String?
+  title           String
+  slug            String       @unique
+  category        String       // BERKALA | SETIAP_SAAT | SERTA_MERTA | DIKECUALIKAN
+  sectionGroup    String       // KELEMBAGAAN_UMUM | KINERJA_KEUANGAN | SUBSTANTIF_PAJAK | REGULASI_KIP | REGULASI_PAJAK | SOP | LAPORAN
+  summary         String       // Unsur 2: Ringkasan isi informasi
+  ownerUnitText   String       // Unsur 3: Pejabat/Unit/Satker penguasai
+  bapendaUnitId   String?
+  bapendaUnit     BapendaUnit? @relation(fields: [bapendaUnitId], references: [id])
+  responsibleRole String       // Unsur 4: Penanggung jawab pembuatan/penerbitan
+  creationPeriod  String       // Unsur 5: Waktu dan tempat pembuatan informasi
+  availableFormat String       // Unsur 6: Bentuk informasi (Cetak & Digital PDF/CSV/JSON)
+  retentionPeriod String       // Unsur 7: Jangka waktu penyimpanan / retensi arsip
+  year            Int
+  filePath        String?      // Relative path inside storage/public/
+  openDataPath    String?      // Format terbuka CSV/JSON (SOP 05 Interoperabilitas Data)
+  externalUrl     String?
+  fileSize        Int?
+  downloadCount   Int          @default(0)
+  isUrgentBanner  Boolean      @default(false)
+  isPublished     Boolean      @default(true)
+  publishedAt     DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+}
+
+model ExcludedInfo {
+  id                String         @id @default(cuid())
+  itemNumber        Int
+  decreeNumber      String         // 500.12.1/643/Diskominfo-UMUM/VI/2026
+  baNumber          String         // 500.12.1/722/Diskominfo-UM/VI/2026
+  decreeDate        DateTime
+  infoDescription   String
+  legalBasis        String
+  consequenceOpen   String
+  consequenceClosed String
+  exclusionDuration String         // "Tidak Terbatas" atau tanggal tertentu
+  expiresAt         DateTime?      // Pengingat otomatis 30 HK sebelum berakhir (SOP 06 & 07)
+  bapendaUnitId     String?
+  bapendaUnit       BapendaUnit?   @relation(fields: [bapendaUnitId], references: [id])
+  ownerUnitText     String
+  status            String         @default("DIKECUALIKAN") // DIKECUALIKAN | DIUBAH_TERBUKA
+  privateArchiveRef String?        // Metadata lokasi penyimpanan terkunci/terenkripsi (tanpa substansi rahasia)
+  accessLogs        DikAccessLog[]
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+}
+
+model DikAccessLog {
+  id             String       @id @default(cuid())
+  excludedInfoId String
+  excludedInfo   ExcludedInfo @relation(fields: [excludedInfoId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id])
+  purpose        String
+  accessedAt     DateTime     @default(now())
+}
+
+model InfoRequest {
+  id                  String             @id @default(cuid())
+  registrationNo      String             @unique // PPID-BAPENDA/2026/0001
+  submissionChannel   String             @default("ONLINE_WEB") // ONLINE_WEB | DESK_TERTULIS | DESK_LISAN_DISABILITAS | EMAIL
+  applicantType       String             // PERORANGAN | KELOMPOK | BADAN_HUKUM | LSM_ORMAS | BADAN_PUBLIK
+  applicantName       String
+  identityType        String             // KTP | SUKET | AKTA_BADAN_HUKUM
+  identityNumber      String             // Dimasking pada tampilan daftar
+  identityFilePath    String?            // Path di storage/private/ (UU PDP; opsional pada formulir daring per Pasal 9(4c-6b) Permendagri 2/2026)
+  isRepresented       Boolean            @default(false)
+  representativeName  String?
+  powerOfAttorneyNo   String?            // Pasal 14 huruf g Permendagri 2/2026 (Nomor Surat Kuasa Khusus)
+  powerOfAttorneyPath String?
+  isAcademicResearch  Boolean            @default(false) // Pasal 9 ayat (7) Permendagri 2/2026 (Karya Tulis Ilmiah / Penelitian)
+  researchLetterPath  String?            // Surat Pengantar PT / Surat Izin Penelitian (storage/private/identities)
+  needsAccessibility  Boolean            @default(false)
+  accessibilityNote   String?
+  email               String
+  phone               String
+  address             String
+  occupation          String?
+  requestedInfo       String
+  purpose             String
+  obtainMethod        String             // Melihat | Membaca | Mendengarkan | Mencatat | Mendapat Salinan
+  copyDelivery        String             // Mengambil Langsung | Email | Kurir | Pos | Unduh Portal
+  infoFormatHeld      String?            // Pasal 14 huruf k Permendagri 2/2026 (Dokumen Digital Softcopy / Nondigital Hardcopy)
+  status              String             @default("DIAJUKAN")
+  // DIAJUKAN | CEK_KELENGKAPAN | TIDAK_LENGKAP | TIDAK_DITINDAKLANJUTI | DIDISPOSISI_BIDANG | DIPERPANJANG | DIKABULKAN_SEPENUHNYA | DIKABULKAN_SEBAGIAN | DITOLAK | SELESAI
+  assignedUnitId      String?
+  assignedUnit        BapendaUnit?       @relation(fields: [assignedUnitId], references: [id])
+  forwardingDueAt     DateTime?          // Pasal 9 ayat (2) Permendagri 2/2026: batas 3 HK penerusan ke PPID Pemda
+  forwardedToPpidAt   DateTime?          // Tanggal penerusan/koordinasi ke PPID Pemda
+  completenessDueAt   DateTime           // Maks 3 HK (Pasal 15 Permendagri 2/2026 & SOP 01)
+  completenessNote    String?            // Pasal 14 huruf q Permendagri 2/2026 (Catatan kelengkapan)
+  correctionDueAt     DateTime?          // Maks 3 HK bila tidak lengkap (Pasal 16 Permendagri 2/2026)
+  dueDate             DateTime           // Maks 10 HK sejak lengkap (Pasal 18 Permendagri 2/2026)
+  extendedDueDate     DateTime?          // Maks +7 HK (sekali perpanjangan, Pasal 18 ayat 7)
+  extensionReason     String?
+  decisionType        String?            // DIKABULKAN_SEPENUHNYA | DIKABULKAN_SEBAGIAN | DITOLAK
+  rejectionReason     String?
+  linkedDikDecreeNo   String?            // Wajib diisi bila ditolak karena DIK
+  isPartiallyRedacted Boolean            @default(false)
+  copyCostRp          Int                @default(0)
+  writtenNoticeAt     DateTime?          // Pasal 14 huruf n Permendagri 2/2026 (Hari & tanggal pemberitahuan tertulis)
+  responseSummary     String?
+  responseFilePath    String?            // Storage privat dapat diunduh pemohon terverifikasi
+  completedAt         DateTime?          // Pasal 14 huruf o Permendagri 2/2026 (Hari & tanggal pemberian informasi)
+  logs                RequestStatusLog[]
+  objections          Objection[]
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+}
+
+model RequestStatusLog {
+  id            String      @id @default(cuid())
+  infoRequestId String
+  infoRequest   InfoRequest @relation(fields: [infoRequestId], references: [id], onDelete: Cascade)
+  status        String
+  note          String
+  actorName     String
+  isPublic      Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+}
+
+model Objection {
+  id                    String        @id @default(cuid())
+  objectionNo           String        @unique // KBR-BAPENDA/2026/0001
+  infoRequestId         String?
+  infoRequest           InfoRequest?  @relation(fields: [infoRequestId], references: [id])
+  relatedRegNo          String
+  requestedInfoSummary  String?       // Pasal 28 ayat (3) huruf e Permendagri 2/2026
+  purposeSummary        String?       // Pasal 28 ayat (3) huruf f Permendagri 2/2026
+  applicantName         String
+  email                 String
+  phone                 String
+  address               String
+  occupation            String?
+  isRepresented         Boolean       @default(false)
+  representativeInfo    String?
+  powerOfAttorneyPath   String?
+  reasonCode            String        // A..G sesuai Pasal 22(1) Permendagri 2/2026 & Pasal 35(1) UU 14/2008
+  casePosition          String
+  status                String        @default("DIAJUKAN")
+  // DIAJUKAN | VERIFIKASI_BERKAS | TELAAHAN_STAF | RAPAT_KOORDINASI | DIKABULKAN_SEPENUHNYA | DIKABULKAN_SEBAGIAN | DITOLAK | SELESAI
+  forwardingDueAt       DateTime?     // Pasal 23 ayat (3) Permendagri 2/2026: maks 1 HK diteruskan ke PPID/Atasan PPID
+  forwardedToPpidAt     DateTime?     // Tanggal penerusan keberatan ke PPID/Atasan PPID
+  dueDate               DateTime      // Maks 30 HK sejak registrasi (Pasal 30 Permendagri 2/2026 & SOP 02)
+  staffReviewNote       String?
+  responseLetterNo      String?
+  responseNote          String?
+  applicantResponseNote String?       // Pasal 28 ayat (3) huruf j Permendagri 2/2026 (Tanggapan dari Pemohon)
+  linkedDikDecreeNo     String?       // Wajib bila ditolak karena DIK (Pasal 30(3) Permendagri 2/2026)
+  responseFilePath      String?
+  respondedAt           DateTime?
+  disputes              DisputeCase[]
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+}
+
+model DisputeCase {
+  id              String     @id @default(cuid())
+  disputeRegNo    String     @unique
+  objectionId     String?
+  objection       Objection? @relation(fields: [objectionId], references: [id])
+  applicantName   String
+  summary         String
+  status          String     @default("REGISTRASI_KI")
+  // REGISTRASI_KI | MEDIASI | AJUDIKASI_NONLITIGASI | PUTUSAN_KI | UPAYA_HUKUM_PTUN | INKRACHT_SELESAI
+  commissionName  String     @default("Komisi Informasi Provinsi Kalimantan Timur")
+  hearingSchedule String?
+  decisionSummary String?
+  addedToDip      Boolean    @default(false)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+}
+
+model SatisfactionSurvey {
+  id             String   @id @default(cuid())
+  respondentName String?
+  serviceType    String   // PERMOHONAN_INFO | KEBERATAN | LAYANAN_DIP | KONSULTASI_PAJAK
+  scoreClarity   Int      // 1-4 (Skala IKM KemenPAN-RB)
+  scoreProcedure Int
+  scoreSpeed     Int
+  scoreCost      Int
+  scoreOfficer   Int
+  scoreFacility  Int
+  suggestion     String?
+  createdAt      DateTime @default(now())
+}
+
+model Article {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  excerpt     String
+  content     String
+  coverImage  String?
+  category    String   // BERITA_PPID | BERITA_BAPENDA | PENGUMUMAN | AGENDA
+  isPublished Boolean  @default(true)
+  publishedAt DateTime @default(now())
+}
+
+model MediaItem {
+  id          String   @id @default(cuid())
+  title       String
+  mediaType   String   // FOTO | VIDEO | BISINDO
+  description String?
+  url         String
+  thumbnail   String?
+  createdAt   DateTime @default(now())
+}
+
+model FaqItem {
+  id          String   @id @default(cuid())
+  category    String   // LAYANAN_PPID | DIP_DIK | PAJAK_DAERAH | KEBERATAN_SENGKETA | DISABILITAS
+  question    String
+  answer      String
+  relatedUrl  String?
+  sortOrder   Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SiteConfig {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  valueJson String
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+  action     String
+  entity     String
+  entityId   String?
+  detailJson String?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+}

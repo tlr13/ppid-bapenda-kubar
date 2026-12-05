@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ppid_bapenda_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ppid_bapenda_kubar
+      POSTGRES_USER: ppid_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-GantiPasswordDbKuat2026!}
+    volumes:
+      - ppid_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ppid_user -d ppid_bapenda_kubar"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ppid_bapenda_web
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://ppid_user:${POSTGRES_PASSWORD:-GantiPasswordDbKuat2026!}@postgres:5432/ppid_bapenda_kubar?schema=public
+      JWT_SECRET: ${JWT_SECRET:-WajibGantiSecretAcakMinimal32KarakterUntukProduksi!}
+      STORAGE_DIR: /data/ppid-storage
+      NEXT_PUBLIC_TRIAL_MODE: "${NEXT_PUBLIC_TRIAL_MODE:-false}"
+      NEXT_PUBLIC_SITE_URL: "${NEXT_PUBLIC_SITE_URL:-https://ppid-bapenda.kutaibaratkab.go.id}"
+    volumes:
+      - ppid_storage:/data/ppid-storage
+
+volumes:
+  ppid_pgdata:
+  ppid_storage:
