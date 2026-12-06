@@ -99,7 +99,7 @@ async function main() {
   for (const u of unitsData) {
     const saved = await prisma.bapendaUnit.upsert({
       where: { code: u.code },
-      update: u,
+      update: {},
       create: u,
     });
     unitMap[u.code] = saved.id;
@@ -185,13 +185,7 @@ async function main() {
   for (const usr of usersData) {
     const saved = await prisma.user.upsert({
       where: { email: usr.email },
-      update: {
-        name: usr.name,
-        position: usr.position,
-        role: usr.role,
-        ppidTeamGroup: usr.ppidTeamGroup,
-        bapendaUnitId: usr.bapendaUnitId,
-      },
+      update: {},
       create: usr,
     });
     if (usr.role === "SUPER_ADMIN") adminUserId = saved.id;
@@ -731,10 +725,7 @@ async function main() {
     const fileSize = getPublicFileSize(doc.filePath);
     await prisma.publicDocument.upsert({
       where: { slug: doc.slug },
-      update: {
-        ...doc,
-        fileSize,
-      },
+      update: {},
       create: {
         ...doc,
         fileSize,
@@ -866,8 +857,14 @@ async function main() {
   }
 
   // 5. Sampel Tiket Permohonan Informasi (SOP 01), Keberatan (SOP 02) & Sengketa (SOP 03)
+  // Hanya diisi otomatis saat mode uji coba (NEXT_PUBLIC_TRIAL_MODE != "false") atau SEED_DEMO_DATA="true"
+  const shouldSeedDemoData =
+    process.env.SEED_DEMO_DATA === "true" ||
+    (process.env.SEED_DEMO_DATA !== "false" &&
+      process.env.NEXT_PUBLIC_TRIAL_MODE !== "false");
+
   const existingReqCount = await prisma.infoRequest.count();
-  if (existingReqCount === 0) {
+  if (shouldSeedDemoData && existingReqCount === 0) {
     const req1Date = new Date("2026-10-12T02:15:00.000Z");
     const req1 = await prisma.infoRequest.create({
       data: {
@@ -1077,9 +1074,9 @@ async function main() {
     });
   }
 
-  // 6. Sampel Survei Kepuasan Masyarakat (SKM)
+  // 6. Sampel Survei Kepuasan Masyarakat (SKM — hanya untuk mode uji coba / SEED_DEMO_DATA=true)
   const existingSurveyCount = await prisma.satisfactionSurvey.count();
-  if (existingSurveyCount === 0) {
+  if (shouldSeedDemoData && existingSurveyCount === 0) {
     await prisma.satisfactionSurvey.createMany({
       data: [
         {
@@ -1192,7 +1189,7 @@ async function main() {
   for (const art of articlesData) {
     await prisma.article.upsert({
       where: { slug: art.slug },
-      update: art,
+      update: {},
       create: art,
     });
   }
@@ -1304,7 +1301,7 @@ async function main() {
   for (const cfg of configs) {
     await prisma.siteConfig.upsert({
       where: { key: cfg.key },
-      update: { valueJson: cfg.valueJson },
+      update: {},
       create: cfg,
     });
   }

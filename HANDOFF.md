@@ -6,9 +6,9 @@
 | --- | --- |
 | **Project Name** | `ppid-bapenda-kubar` (Portal Web PPID Pelaksana Bapenda Kabupaten Kutai Barat) |
 | **GitHub Remote** | `https://github.com/tlr13/ppid-bapenda-kubar` |
-| **Last Updated (UTC)** | `2026-12-05T07:10:00Z` |
+| **Last Updated (UTC)** | `2026-12-06T02:58:00Z` |
 | **Active Branch** | `main` |
-| **Latest Verified Commit SHA** | Base `902c458` → diperbarui oleh commit sinkronisasi aplikasi web dari Google Drive (cek terbaru via `git rev-parse --short HEAD`) |
+| **Latest Verified Commit SHA** | Base `d1240bf` → diperbarui oleh commit persiapan deploy gratis Vercel + Neon (cek terbaru via `git rev-parse --short HEAD`) |
 | **Google Drive Context Folder** | [Antigravity-Context/ppid-bapenda-kubar](https://drive.google.com/drive/folders/1XTtOekV9vXKtGfJX9eO4RBjgxAsYX3tg) (`1XTtOekV9vXKtGfJX9eO4RBjgxAsYX3tg`) |
 
 ---
@@ -22,24 +22,27 @@ Aplikasi *full-stack* **Portal Layanan Informasi Publik PPID Pelaksana Badan Pen
 - **Penetapan 7 DIK Final No. 500.12.1/643/Diskominfo-UMUM/VI/2026** & **BA Uji Konsekuensi No. 500.12.1/722/Diskominfo-UM/VI/2026**
 - **Perbup Kutai Barat No. 14/2015 (PPID)**, **Perbup No. 31/2021 (SOTK Bapenda)**, dan **10 SOP Layanan Informasi Publik 2026**
 
-Seluruh kode sumber aplikasi telah berhasil dimigrasikan dari akun Antigravity sebelumnya (melalui Google Drive `Antigravity-Context/ppid-bapenda-kubar`), diverifikasi end-to-end (`npm ci`, Prisma SQLite + seed, Vitest, ESLint, dan Next.js 16 production build), dan siap dilanjutkan pengembangan maupun deployment-nya dari akun ini.
+Repository telah dimigrasikan penuh dari Google Drive, diverifikasi end-to-end, dan **siap deploy versi gratis (`Rp 0`) ke Vercel Hobby + Neon PostgreSQL** (serta siap migrasi permanen ke Docker/VPS Diskominfo).
 
 ---
 
 ## Status Terakhir & Fitur yang Sudah Selesai
 
-- [x] **Migrasi & Sinkronisasi Penuh dari Google Drive ke GitHub:** Seluruh 130 file aplikasi (mengecualikan `tsconfig.tsbuildinfo`, menggabungkan `.gitignore`) berhasil ditarik tanpa error dan diverifikasi integritas byte-nya.
-- [x] **15 Halaman Publik & Back-Office RBAC 9 Tab (`/admin`):**
-  - Publik: Beranda (`/`), Profil & Rencana Layanan 2026 (`/profil`), Katalog DIP 39 dokumen + Open Data CSV/JSON (`/informasi-publik`), 7 DIK Final (`/informasi-publik/dikecualikan`), FAQ (`/layanan/faq`), Permohonan Informasi (`/layanan/permohonan`), Pengajuan Keberatan (`/layanan/keberatan`), Cek Status Tiket (`/layanan/cek-status`), 10 SOP 2026 (`/layanan/sop`), Alur Sengketa KI (`/layanan/alur-sengketa`), Statistik & Monev + SKM (`/layanan/statistik`), Regulasi (`/regulasi`), dan Berita (`/berita`).
-  - Admin (`/admin`, `/admin/login`): RBAC 7 peran Tim PPID, CMS Berita/Lensa PPID/Media BISINDO, pencatatan desk offline/disabilitas, kelola DIP/DIK/FAQ/Permohonan/Keberatan/Sengketa KI, ekspor Register E-Monev (17 unsur Pasal 14 & 10 unsur Pasal 28 ayat 3), ganti sandi, rotasi ASN, kalender libur nasional multi-tahun, dan editor meta laporan tahunan.
-- [x] **Mesin SLA Hari Kerja Multi-Tahun (`src/lib/sla.ts`, `src/lib/holidays.ts`):** Penerusan permohonan 3 HK, penerusan keberatan 1 HK, cek kelengkapan 3 HK, jawaban 10 HK + perpanjangan tunggal +7 HK, tanggapan keberatan Atasan PPID 30 HK.
-- [x] **Inklusivitas & Asisten Virtual:** Widget aksesibilitas disabilitas (TTS `id-ID`, ukuran teks, kontras tinggi/negatif, grayscale, font `Verdana`), tombol Read-Aloud Maklumat, dan chatbot lokal **Tanya PPID Bapenda** (tanpa biaya API LLM).
-- [x] **Verifikasi Build & Pengujian di Akun Ini (2026-12-05):**
-  - `npm ci` — berhasil (428 packages, Node `v22.23.5`, npm `12.2.2`).
-  - `npx prisma generate && npx prisma db push && npm run db:seed` — berhasil (SQLite lokal `prisma/dev.db`, data resmi Bapenda 2026 terisi).
-  - `npm test` (Vitest 3.2.7) — **16/16 test passed** (`src/lib/__tests__/ppid-core.test.ts`).
-  - `npm run lint` (ESLint 9) — **0 errors** (10 minor warnings: 9 `@next/next/no-img-element` & 1 `@next/next/no-location-assign-relative-destination`).
-  - `npm run build` (Next.js 16.4.6 Turbopack + TypeScript) — **Compiled & TypeScript passed**, 35/35 static pages & 49 routes terbangun bersih.
+- [x] **Migrasi & Sinkronisasi Penuh dari Google Drive ke GitHub:** Seluruh 130 file aplikasi berhasil ditarik tanpa error dan diverifikasi integritas byte-nya.
+- [x] **15 Halaman Publik & Back-Office RBAC 9 Tab (`/admin`):** Lengkap sesuai Permendagri 2/2026, 10 SOP, DIP 39 dokumen + Open Data, 7 DIK Final, FAQ, permohonan/keberatan/sengketa, E-Monev export, SKM, dan CMS.
+- [x] **Mesin SLA Hari Kerja Multi-Tahun (`src/lib/sla.ts`, `src/lib/holidays.ts`):** Penerusan 3 HK/1 HK, cek kelengkapan 3 HK, jawaban 10 HK + perpanjangan +7 HK, tanggapan keberatan 30 HK.
+- [x] **Inklusivitas & Asisten Virtual:** Widget aksesibilitas disabilitas, tombol Read-Aloud Maklumat, dan chatbot lokal **Tanya PPID Bapenda**.
+- [x] **Persiapan Deploy Gratis Vercel + Neon (2026-12-06):**
+  - `prisma/seed.ts` dibuat **non-destruktif** (`update: {}`) sehingga re-deploy Vercel tidak menimpa perubahan admin (rotasi ASN, edit DIP, edit berita, data anggaran laporan tahunan), plus flag `SEED_DEMO_DATA` agar tiket/SKM sampel otomatis hanya diisi saat mode uji coba.
+  - `scripts/vercel-build.mjs` ditambah validasi fail-fast jika `DATABASE_URL` PostgreSQL belum diisi di Vercel serta dukungan `SKIP_DB_SEED=true`.
+  - `src/lib/auth.ts` ditambah proteksi fail-fast `JWT_SECRET` minimal 32 karakter saat `NEXT_PUBLIC_TRIAL_MODE="false"` di produksi.
+  - `src/lib/prisma.ts` meng-cache singleton `PrismaClient` pada warm serverless container Vercel agar hemat koneksi free-tier PostgreSQL.
+  - Ditambahkan `/api/health` (cek status DB, seeding, & storage mode), `src/app/robots.ts`, `src/app/sitemap.ts`, dan `metadataBase` + OpenGraph di `src/app/layout.tsx`.
+  - Diperbarui `DEPLOYMENT.md` & `.env.example` dengan panduan deploy gratis langkah-demi-langkah, serta perbaikan warning ESLint `AdminWorkspace.tsx`.
+- [x] **Verifikasi Build & Pengujian di Akun Ini (2026-12-06):**
+  - `npm test` (Vitest 3.2.7) — **17/17 test passed** (`src/lib/__tests__/ppid-core.test.ts`).
+  - `npm run lint` (ESLint 9) — **0 errors** (9 warning minor `@next/next/no-img-element` non-blocking).
+  - `npm run build` (Next.js 16.4.6 Turbopack + TypeScript) — **Berhasil** (termasuk `/api/health`, `/robots.txt`, `/sitemap.xml`).
 - [x] **Hybrid Backup & Dokumentasi Konteks:** `docs/CONTEXT_INDEX.md` (23 file referensi terindeks termasuk 20 PDF regulasi/SOP), `docs/context/project-architecture-and-docs.md`, dan `.agent/rules/project-context.md` diperbarui.
 
 ---

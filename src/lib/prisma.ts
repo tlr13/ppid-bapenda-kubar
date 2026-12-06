@@ -10,6 +10,6 @@ export const prisma =
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
   });
 
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
-}
+// Cache singleton PrismaClient di globalThis termasuk pada serverless warm container (Vercel)
+// agar tidak membuka koneksi database berlebih pada tier gratis Neon/Supabase.
+globalForPrisma.prisma = prisma;

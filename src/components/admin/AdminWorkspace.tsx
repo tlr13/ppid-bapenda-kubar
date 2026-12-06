@@ -496,7 +496,12 @@ export default function AdminWorkspace({ session }: { session: SessionPayload })
   }, [fetchAdminBundle]);
 
   function triggerExport(type: "requests" | "objections" | "disputes" | "dip") {
-    window.location.assign(`/api/admin/exports/${type}`);
+    const link = document.createElement("a");
+    link.href = `/api/admin/exports/${type}`;
+    link.rel = "noopener noreferrer";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   }
 
   useEffect(() => {

@@ -5,10 +5,30 @@ import { prisma } from "./prisma";
 
 export const SESSION_COOKIE_NAME = "ppid_bapenda_session";
 
+const FALLBACK_DEV_SECRET =
+  "ppid-bapenda-kubar-fallback-dev-secret-change-in-production";
+const PLACEHOLDER_ENV_SECRET =
+  "ganti-dengan-string-acak-minimal-32-karakter-saat-produksi";
+
 function getJwtSecret(): Uint8Array {
-  const secret =
-    process.env.JWT_SECRET ||
-    "ppid-bapenda-kubar-fallback-dev-secret-change-in-production";
+  const configured = process.env.JWT_SECRET?.trim() || "";
+  const isStrictProduction =
+    process.env.NODE_ENV === "production" &&
+    process.env.NEXT_PUBLIC_TRIAL_MODE !== "true";
+
+  if (isStrictProduction) {
+    if (
+      configured.length < 32 ||
+      configured === FALLBACK_DEV_SECRET ||
+      configured === PLACEHOLDER_ENV_SECRET
+    ) {
+      throw new Error(
+        "Konfigurasi keamanan tidak valid: JWT_SECRET wajib diisi string acak minimal 32 karakter saat mode produksi (NEXT_PUBLIC_TRIAL_MODE=false)."
+      );
+    }
+  }
+
+  const secret = configured || FALLBACK_DEV_SECRET;
   return new TextEncoder().encode(secret);
 }
 

@@ -19,7 +19,7 @@ import {
 } from "../validators";
 import { detectAllowedFileExtension, resolveSafePath } from "../storage";
 import { buildCsv, escapeCsvCell } from "../csv";
-import { maskIdentityNumber } from "../auth";
+import { createSessionToken, maskIdentityNumber } from "../auth";
 import { answerChatbotQuery } from "../constants";
 
 describe("SLA Working Days Calculator (UU KIP, Permendagri 2/2026, PerKI 1/2021, 10 SOP Bapenda)", () => {
@@ -288,5 +288,44 @@ describe("Security Controls: Storage Magic Bytes, Path Traversal, UU PDP Masking
     const p2026 = answerChatbotQuery("apa pembaruan permendagri nomor 2 tahun 2026?");
     expect(p2026.answer).toContain("Permendagri Nomor 2 Tahun 2026");
     expect(p2026.ctaHref).toBe("/regulasi");
+  });
+
+  it("enforces strong JWT_SECRET in strict production mode (NEXT_PUBLIC_TRIAL_MODE=false)", async () => {
+    const env = process.env as Record<string, string | undefined>;
+    const prevNodeEnv = env.NODE_ENV;
+    const prevTrial = env.NEXT_PUBLIC_TRIAL_MODE;
+    const prevSecret = env.JWT_SECRET;
+
+    try {
+      env.NODE_ENV = "production";
+      env.NEXT_PUBLIC_TRIAL_MODE = "false";
+      env.JWT_SECRET = "short-weak-secret";
+
+      await expect(
+        createSessionToken({
+          userId: "u1",
+          email: "admin@bapenda.kutaibaratkab.go.id",
+          name: "Admin",
+          role: "SUPER_ADMIN",
+          bapendaUnitId: null,
+          ppidTeamGroup: null,
+        })
+      ).rejects.toThrow(/JWT_SECRET/);
+
+      env.JWT_SECRET = "a-very-strong-random-secret-key-for-ppid-bapenda-kubar-2026";
+      const token = await createSessionToken({
+        userId: "u1",
+        email: "admin@bapenda.kutaibaratkab.go.id",
+        name: "Admin",
+        role: "SUPER_ADMIN",
+        bapendaUnitId: null,
+        ppidTeamGroup: null,
+      });
+      expect(token.split(".")).toHaveLength(3);
+    } finally {
+      env.NODE_ENV = prevNodeEnv;
+      env.NEXT_PUBLIC_TRIAL_MODE = prevTrial;
+      env.JWT_SECRET = prevSecret;
+    }
   });
 });
