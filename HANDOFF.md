@@ -6,10 +6,12 @@
 | --- | --- |
 | **Project Name** | `ppid-bapenda-kubar` (Portal Web PPID Pelaksana Bapenda Kabupaten Kutai Barat) |
 | **GitHub Remote** | `https://github.com/tlr13/ppid-bapenda-kubar` |
-| **Last Updated (UTC)** | `2026-12-06T02:58:00Z` |
+| **Last Updated (UTC)** | `2026-12-11T08:57:00Z` |
 | **Active Branch** | `main` |
-| **Latest Verified Commit SHA** | Base `d1240bf` → diperbarui oleh commit persiapan deploy gratis Vercel + Neon (cek terbaru via `git rev-parse --short HEAD`) |
+| **Latest Verified Commit SHA** | Base `beae89d` → diperbarui oleh commit indeks `00 - Pusat Peraturan & Pedoman Bapenda` (cek terbaru via `git rev-parse --short HEAD`) |
+| **Live Trial URL (Vercel)** | `https://ppid-bapenda-kubar.vercel.app` (Vercel Hobby + Neon PostgreSQL) |
 | **Google Drive Context Folder** | [Antigravity-Context/ppid-bapenda-kubar](https://drive.google.com/drive/folders/1XTtOekV9vXKtGfJX9eO4RBjgxAsYX3tg) (`1XTtOekV9vXKtGfJX9eO4RBjgxAsYX3tg`) |
+| **Google Drive Pusat Peraturan (Pribadi)** | [00 - Pusat Peraturan & Pedoman Bapenda](https://drive.google.com/drive/folders/10FYbdSTT0rlxzxHUnyfDDA2JkOBwp8LP) (`10FYbdSTT0rlxzxHUnyfDDA2JkOBwp8LP` — 65 file milik pribadi, tanpa shortcut) |
 
 ---
 
@@ -18,11 +20,11 @@
 Aplikasi *full-stack* **Portal Layanan Informasi Publik PPID Pelaksana Badan Pendapatan Daerah (Bapenda) Kabupaten Kutai Barat** yang diselaraskan penuh dengan:
 - **Permendagri No. 2 Tahun 2026** *(berlaku 2 Feb 2026, mencabut Permendagri No. 3/2017)*
 - **UU No. 14/2008 (KIP)**, **PerKI No. 1/2021 (SLIP)**, dan **UU No. 27/2022 (PDP)**
-- **SK PPID Bapenda No. 800.1.1.3/494/BAPENDA/V/2026**
+- **SK PPID Bapenda No. 800.1.1.3/494/BAPENDA/V/2026** *(plus Draft Revisi `SK_PPID_BAPENDA_KUBAR_2026_REVISI.docx`)*
 - **Penetapan 7 DIK Final No. 500.12.1/643/Diskominfo-UMUM/VI/2026** & **BA Uji Konsekuensi No. 500.12.1/722/Diskominfo-UM/VI/2026**
-- **Perbup Kutai Barat No. 14/2015 (PPID)**, **Perbup No. 31/2021 (SOTK Bapenda)**, dan **10 SOP Layanan Informasi Publik 2026**
+- **Perbup Kutai Barat No. 14/2015 (PPID)**, **Perbup No. 31/2021 (SOTK Bapenda)**, dan **10–12 SOP Layanan Informasi Publik 2026** *(termasuk draft SOP-11 Ramah Disabilitas & SOP-12 FAQ di Google Drive)*
 
-Repository telah dimigrasikan penuh dari Google Drive, diverifikasi end-to-end, dan **siap deploy versi gratis (`Rp 0`) ke Vercel Hobby + Neon PostgreSQL** (serta siap migrasi permanen ke Docker/VPS Diskominfo).
+Portal versi uji coba sudah **online di `https://ppid-bapenda-kubar.vercel.app`** (Vercel Hobby + Neon PostgreSQL), dan seluruh berkas peraturan dasar, 12 Draft SOP 2026 (DOCX & PDF), serta Draft SK Revisi telah disalin penuh sebagai file milik pribadi di Google Drive akun ini.
 
 ---
 
@@ -32,18 +34,16 @@ Repository telah dimigrasikan penuh dari Google Drive, diverifikasi end-to-end, 
 - [x] **15 Halaman Publik & Back-Office RBAC 9 Tab (`/admin`):** Lengkap sesuai Permendagri 2/2026, 10 SOP, DIP 39 dokumen + Open Data, 7 DIK Final, FAQ, permohonan/keberatan/sengketa, E-Monev export, SKM, dan CMS.
 - [x] **Mesin SLA Hari Kerja Multi-Tahun (`src/lib/sla.ts`, `src/lib/holidays.ts`):** Penerusan 3 HK/1 HK, cek kelengkapan 3 HK, jawaban 10 HK + perpanjangan +7 HK, tanggapan keberatan 30 HK.
 - [x] **Inklusivitas & Asisten Virtual:** Widget aksesibilitas disabilitas, tombol Read-Aloud Maklumat, dan chatbot lokal **Tanya PPID Bapenda**.
-- [x] **Persiapan Deploy Gratis Vercel + Neon (2026-12-06):**
-  - `prisma/seed.ts` dibuat **non-destruktif** (`update: {}`) sehingga re-deploy Vercel tidak menimpa perubahan admin (rotasi ASN, edit DIP, edit berita, data anggaran laporan tahunan), plus flag `SEED_DEMO_DATA` agar tiket/SKM sampel otomatis hanya diisi saat mode uji coba.
-  - `scripts/vercel-build.mjs` ditambah validasi fail-fast jika `DATABASE_URL` PostgreSQL belum diisi di Vercel serta dukungan `SKIP_DB_SEED=true`.
-  - `src/lib/auth.ts` ditambah proteksi fail-fast `JWT_SECRET` minimal 32 karakter saat `NEXT_PUBLIC_TRIAL_MODE="false"` di produksi.
-  - `src/lib/prisma.ts` meng-cache singleton `PrismaClient` pada warm serverless container Vercel agar hemat koneksi free-tier PostgreSQL.
-  - Ditambahkan `/api/health` (cek status DB, seeding, & storage mode), `src/app/robots.ts`, `src/app/sitemap.ts`, dan `metadataBase` + OpenGraph di `src/app/layout.tsx`.
-  - Diperbarui `DEPLOYMENT.md` & `.env.example` dengan panduan deploy gratis langkah-demi-langkah, serta perbaikan warning ESLint `AdminWorkspace.tsx`.
-- [x] **Verifikasi Build & Pengujian di Akun Ini (2026-12-06):**
+- [x] **Deploy Gratis Live di Vercel + Neon (2026-12-06):**
+  - `prisma/seed.ts` non-destruktif (`update: {}`) + flag `SEED_DEMO_DATA`, guard `scripts/vercel-build.mjs`, fail-fast `JWT_SECRET` produksi di `src/lib/auth.ts`, singleton `PrismaClient` serverless di `src/lib/prisma.ts`, serta `/api/health`, `robots.ts`, `sitemap.ts`, dan `metadataBase`.
+  - Deploy produksi sukses (`Ready`) di `https://ppid-bapenda-kubar.vercel.app`.
+- [x] **Salinan Pribadi Pusat Peraturan, 12 Draft SOP 2026 & Draft SK (2026-12-11):**
+  - Seluruh **65 file** (40 file regulasi/SOP 2025 + 24 file 12 Draft SOP PPID 2026 DOCX/PDF + 1 file `SK_PPID_BAPENDA_KUBAR_2026_REVISI.docx`) disalin penuh sebagai **file milik pribadi (`ownedByMe: true`, tanpa shortcut)** ke `Antigravity-Context/ppid-bapenda-kubar/00 - Pusat Peraturan & Pedoman Bapenda/` (`10FYbdSTT0rlxzxHUnyfDDA2JkOBwp8LP`).
+- [x] **Verifikasi Build & Pengujian di Akun Ini:**
   - `npm test` (Vitest 3.2.7) — **17/17 test passed** (`src/lib/__tests__/ppid-core.test.ts`).
   - `npm run lint` (ESLint 9) — **0 errors** (9 warning minor `@next/next/no-img-element` non-blocking).
-  - `npm run build` (Next.js 16.4.6 Turbopack + TypeScript) — **Berhasil** (termasuk `/api/health`, `/robots.txt`, `/sitemap.xml`).
-- [x] **Hybrid Backup & Dokumentasi Konteks:** `docs/CONTEXT_INDEX.md` (23 file referensi terindeks termasuk 20 PDF regulasi/SOP), `docs/context/project-architecture-and-docs.md`, dan `.agent/rules/project-context.md` diperbarui.
+  - `npm run build` (Next.js 16.4.6 Turbopack + TypeScript) — **Berhasil** (`37/37` halaman statis + `/api/health`, `/robots.txt`, `/sitemap.xml`).
+- [x] **Hybrid Backup & Dokumentasi Konteks:** `docs/CONTEXT_INDEX.md` (`88` file referensi terindeks termasuk `65` salinan pribadi pusat peraturan/draft SOP/SK), `docs/context/project-architecture-and-docs.md`, dan `.agent/rules/project-context.md` diperbarui.
 
 ---
 
